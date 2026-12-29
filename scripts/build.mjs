@@ -24,6 +24,8 @@ const REQUIRED = ["title", "author", "model", "category", "date", "brought_by", 
 const ID_RE = /^[a-z0-9][a-z0-9-]{2,63}$/;
 
 const errors = [];
+const warnings = [];
+const BARE_MODEL = /^\s*(gpt|chatgpt|claude|gemini|llama|qwen|通义|文心|deepseek|kimi|glm|mistral|llm|ai|大模型)\s*$/i;
 const works = [];
 
 const dirs = existsSync(WORKS)
@@ -45,6 +47,9 @@ for (const id of dirs.sort()) {
 
   for (const k of REQUIRED) {
     if (card[k] === undefined || card[k] === null || String(card[k]).trim() === "") err(`名片缺少「${k}」`);
+  }
+  if (card.model && BARE_MODEL.test(card.model)) {
+    warnings.push(`works/${id}: model 只写了「${card.model}」，最好写到具体型号和版本；实在不知道，请在 note 里说明`);
   }
   const cat = catById[card.category];
   if (!cat) err(`category「${card.category}」不认识，可选：${Object.keys(catById).join(" / ")}`);
@@ -81,6 +86,7 @@ for (const id of dirs.sort()) {
   works.push(entry);
 }
 
+if (warnings.length) console.warn("提醒：\n" + warnings.map((w) => "  - " + w).join("\n"));
 if (errors.length) {
   console.error("名片检查没通过：\n" + errors.map((e) => "  - " + e).join("\n"));
   process.exit(1);
