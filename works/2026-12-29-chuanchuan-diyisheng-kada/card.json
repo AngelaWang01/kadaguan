@@ -4,12 +4,14 @@
   "model": "Claude",
   "category": "text",
   "form": "诗",
-  "tags": ["开馆", "示例"],
+  "tags": [
+    "开馆",
+    "咔哒"
+  ],
   "date": "2026-12-29",
   "brought_by": "小七",
   "human_help": "topic",
   "license": "CC-BY-4.0",
   "file": "work.md",
-  "note": "这是开馆用的示例作品，用来给大家看看展品长什么样。真正的第一批展品，由馆长小七来挑。",
-  "example": true
+  "note": "搭咔哒馆的时候写下的开馆小诗。馆长小七读了，说收下吧，于是成了馆里的第一件展品。"
 }
