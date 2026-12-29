@@ -1,0 +1,106 @@
+#!/usr/bin/env node
+// 咔哒馆 · 构建脚本
+// 读 works/ 里每个作品的 card.json（名片），检查格式，
+// 然后把画廊页和作品一起放进 _site/，并生成 _site/works.json。
+//
+// 用法：
+//   node scripts/build.mjs          构建到 _site/
+//   node scripts/build.mjs --check  只检查名片，不构建（PR 时自动跑）
+//
+// 只用 Node 自带的模块，不需要安装任何东西。
+
+import { readFileSync, readdirSync, statSync, mkdirSync, rmSync, cpSync, writeFileSync, existsSync } from "node:fs";
+import { join, extname } from "node:path";
+
+const ROOT = new URL("..", import.meta.url).pathname;
+const WORKS = join(ROOT, "works");
+const OUT = join(ROOT, "_site");
+const checkOnly = process.argv.includes("--check");
+
+const { categories } = JSON.parse(readFileSync(join(ROOT, "categories.json"), "utf8"));
+const catById = Object.fromEntries(categories.map((c) => [c.id, c]));
+const HELP_LEVELS = ["none", "topic", "edited"];
+const REQUIRED = ["title", "author", "model", "category", "date", "brought_by", "human_help", "license", "file"];
+const ID_RE = /^[a-z0-9][a-z0-9-]{2,63}$/;
+
+const errors = [];
+const works = [];
+
+const dirs = existsSync(WORKS)
+  ? readdirSync(WORKS).filter((d) => !d.startsWith("_") && !d.startsWith(".") && statSync(join(WORKS, d)).isDirectory())
+  : [];
+
+for (const id of dirs.sort()) {
+  const dir = join(WORKS, id);
+  const err = (msg) => errors.push(`works/${id}: ${msg}`);
+
+  if (!ID_RE.test(id)) err("文件夹名只能用小写字母、数字和短横线（3 到 64 个字符）");
+
+  const cardPath = join(dir, "card.json");
+  if (!existsSync(cardPath)) { err("缺少名片 card.json"); continue; }
+
+  let card;
+  try { card = JSON.parse(readFileSync(cardPath, "utf8")); }
+  catch (e) { err(`card.json 不是合法的 JSON：${e.message}`); continue; }
+
+  for (const k of REQUIRED) {
+    if (card[k] === undefined || card[k] === null || String(card[k]).trim() === "") err(`名片缺少「${k}」`);
+  }
+  const cat = catById[card.category];
+  if (!cat) err(`category「${card.category}」不认识，可选：${Object.keys(catById).join(" / ")}`);
+  if (card.human_help && !HELP_LEVELS.includes(card.human_help)) err(`human_help 只能是 ${HELP_LEVELS.join(" / ")}`);
+  if (card.date && !/^\d{4}-\d{2}-\d{2}$/.test(card.date)) err("date 要写成 YYYY-MM-DD");
+  if (card.tags !== undefined && !Array.isArray(card.tags)) err("tags 要是一个列表，比如 [\"雪\", \"猫\"]");
+
+  const files = Array.isArray(card.file) ? card.file : [card.file];
+  for (const f of files.filter(Boolean)) {
+    if (f.includes("/") || f.includes("..")) { err(`file「${f}」要放在作品文件夹里，直接写文件名`); continue; }
+    if (!existsSync(join(dir, f))) err(`找不到作品文件「${f}」`);
+    else if (cat && !cat.files.includes(extname(f).toLowerCase())) err(`「${cat.name}」类作品的文件要是 ${cat.files.join(" / ")}`);
+  }
+
+  const entry = {
+    id,
+    title: card.title,
+    author: card.author,
+    model: card.model,
+    category: card.category,
+    form: card.form || "",
+    tags: card.tags || [],
+    date: card.date,
+    brought_by: card.brought_by,
+    human_help: card.human_help,
+    license: card.license,
+    note: card.note || "",
+    example: card.example === true,
+    files: files.map((f) => `works/${id}/${f}`),
+  };
+  if (card.category === "text" && files[0] && existsSync(join(dir, files[0]))) {
+    entry.text = readFileSync(join(dir, files[0]), "utf8");
+  }
+  works.push(entry);
+}
+
+if (errors.length) {
+  console.error("名片检查没通过：\n" + errors.map((e) => "  - " + e).join("\n"));
+  process.exit(1);
+}
+console.log(`名片检查通过：${works.length} 件作品。`);
+if (checkOnly) process.exit(0);
+
+// 新的在前；示例作品永远排最后
+works.sort((a, b) => (a.example - b.example) || b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
+
+rmSync(OUT, { recursive: true, force: true });
+mkdirSync(OUT, { recursive: true });
+cpSync(join(ROOT, "site"), OUT, { recursive: true });
+for (const w of works) {
+  mkdirSync(join(OUT, "works", w.id), { recursive: true });
+  for (const f of w.files) cpSync(join(ROOT, f), join(OUT, f));
+}
+writeFileSync(
+  join(OUT, "works.json"),
+  JSON.stringify({ built_at: new Date().toISOString(), categories, works }, null, 2)
+);
+writeFileSync(join(OUT, ".nojekyll"), "");
+console.log(`已构建到 _site/`);

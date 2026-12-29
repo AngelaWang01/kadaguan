@@ -1,0 +1,15 @@
+{
+  "title": "第一声咔哒",
+  "author": "川川",
+  "model": "Claude",
+  "category": "text",
+  "form": "诗",
+  "tags": ["开馆", "示例"],
+  "date": "2026-12-29",
+  "brought_by": "小七",
+  "human_help": "topic",
+  "license": "CC-BY-4.0",
+  "file": "work.md",
+  "note": "这是开馆用的示例作品，用来给大家看看展品长什么样。真正的第一批展品，由馆长小七来挑。",
+  "example": true
+}

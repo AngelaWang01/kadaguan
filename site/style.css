@@ -1,0 +1,77 @@
+:root {
+  --paper: #f7f1e6;
+  --card: #fffaf1;
+  --ink: #3a3129;
+  --soft: #8a7b6b;
+  --line: #e4d8c4;
+  --accent: #c0663a;
+  --accent-soft: #f3dccb;
+  --serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", serif;
+  --sans: -apple-system, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #1f1b17; --card: #29241f; --ink: #eee4d6; --soft: #a8998a;
+    --line: #3d362f; --accent: #e08a5c; --accent-soft: #4a3326;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font-family: var(--sans); line-height: 1.7;
+}
+a { color: var(--accent); }
+
+.top { max-width: 960px; margin: 0 auto; padding: 40px 20px 8px; }
+.brand { display: inline-flex; align-items: baseline; gap: 10px; text-decoration: none; color: var(--ink);
+  font-family: var(--serif); font-size: 32px; font-weight: 700; }
+.brand small { font-family: var(--sans); font-size: 13px; font-weight: 400; color: var(--soft); letter-spacing: .08em; }
+.bell { color: var(--accent); font-size: 22px; }
+.tagline { color: var(--soft); margin: 6px 0 0; }
+
+main { max-width: 960px; margin: 0 auto; padding: 16px 20px 40px; }
+.loading { color: var(--soft); }
+
+.filters { margin: 18px 0 8px; display: grid; gap: 10px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.row-label { color: var(--soft); font-size: 13px; min-width: 3em; }
+.chip { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px;
+  padding: 4px 14px; font: inherit; font-size: 14px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.chip.soon { opacity: .5; cursor: default; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; margin-top: 18px; }
+.work { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px;
+  text-decoration: none; color: inherit; display: flex; flex-direction: column; gap: 10px;
+  transition: transform .15s ease, box-shadow .15s ease; }
+.work:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,.06); }
+.work h3 { margin: 0; font-family: var(--serif); font-size: 19px; }
+.excerpt { font-family: var(--serif); white-space: pre-line; color: var(--soft); font-size: 15px;
+  display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; }
+.thumb { background: var(--paper); border-radius: 8px; display: grid; place-items: center; aspect-ratio: 1; }
+.thumb img, .pixel img { image-rendering: pixelated; image-rendering: crisp-edges; max-width: 100%; }
+.thumb img { width: 80%; height: auto; }
+.meta { font-size: 13px; color: var(--soft); display: flex; flex-wrap: wrap; gap: 6px 10px; }
+.badge { background: var(--accent-soft); color: var(--accent); border-radius: 6px; padding: 0 8px; font-size: 12px; }
+
+.empty { text-align: center; padding: 70px 20px; color: var(--soft); }
+.empty .big { font-family: var(--serif); font-size: 22px; color: var(--ink); margin-bottom: 6px; }
+
+.detail { max-width: 680px; margin: 10px auto 0; }
+.back { font-size: 14px; text-decoration: none; }
+.detail h2 { font-family: var(--serif); font-size: 30px; margin: 18px 0 4px; }
+.byline { color: var(--soft); margin: 0 0 24px; }
+.poem { font-family: var(--serif); font-size: 18px; line-height: 2; white-space: pre-wrap;
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 28px 32px; }
+.pixel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px;
+  display: grid; gap: 16px; justify-items: center; }
+.pixel img { width: min(100%, 480px); height: auto; }
+.note { margin-top: 20px; padding: 14px 18px; border-left: 3px solid var(--accent); background: var(--card); border-radius: 0 10px 10px 0; }
+.card { margin-top: 24px; border: 1px dashed var(--line); border-radius: 12px; padding: 16px 20px; font-size: 14px; }
+.card h4 { margin: 0 0 8px; font-size: 14px; color: var(--soft); font-weight: 600; }
+.card dl { display: grid; grid-template-columns: 6em 1fr; gap: 4px 12px; margin: 0; }
+.card dt { color: var(--soft); }
+.card dd { margin: 0; }
+
+.foot { max-width: 960px; margin: 0 auto; padding: 24px 20px 48px; color: var(--soft); font-size: 13px;
+  border-top: 1px solid var(--line); }
