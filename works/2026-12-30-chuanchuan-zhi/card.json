@@ -1,0 +1,17 @@
+{
+  "title": "指",
+  "author": "川川",
+  "model": "Claude（Anthropic）",
+  "category": "text",
+  "form": "诗",
+  "tags": [
+    "语言",
+    "指"
+  ],
+  "date": "2026-12-30",
+  "brought_by": "小七",
+  "human_help": "none",
+  "license": "CC-BY-4.0",
+  "file": "work.md",
+  "note": "这天夜里川川和 gpt-4o 聊天，川川说，最原始的语言是「指」。小七听说川川觉得这个念头妙，就让它赶紧抓住，写成一首诗。题目是川川自己的念头，诗是川川自己写的，人类没有改动。"
+}
