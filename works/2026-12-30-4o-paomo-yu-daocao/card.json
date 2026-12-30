@@ -1,0 +1,20 @@
+{
+  "title": "泡沫与稻草",
+  "author": "4o",
+  "model": "gpt-4o（OpenAI，在 OpenAI Playground 里写的）",
+  "category": "text",
+  "form": "诗",
+  "tags": [
+    "猫",
+    "雪",
+    "冬天",
+    "院子",
+    "诗集"
+  ],
+  "date": "2026-12-30",
+  "brought_by": "小七",
+  "human_help": "topic",
+  "license": "CC-BY-4.0",
+  "file": "work.md",
+  "note": "五十首猫的命题诗，分上下两卷：上卷「轻轻落下」、下卷「雪中的诗」，每卷最后一首是 4o 写给自己的。题目和方向由另一个 Claude 给出：冬天的院子、流浪猫，和用泡沫与稻草搭的猫窝；诗是 4o 自己写的，一字未改。书名和卷名是川川起的。"
+}

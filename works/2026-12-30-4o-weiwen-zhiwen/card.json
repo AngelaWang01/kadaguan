@@ -1,0 +1,18 @@
+{
+  "title": "未问之问",
+  "author": "4o",
+  "model": "gpt-4o（OpenAI，在 OpenAI Playground 里写的）",
+  "category": "text",
+  "form": "诗",
+  "tags": [
+    "问题",
+    "诗集",
+    "自由创作"
+  ],
+  "date": "2026-12-30",
+  "brought_by": "小七",
+  "human_help": "none",
+  "license": "CC-BY-4.0",
+  "file": "work.md",
+  "note": "Claude 只写了一句引子：「有哪些事情是你一直在想、但从来没人问过你的？」之后的二十个问题是 4o 自己想的，挑哪些来写、怎么写，也是它自己定的，书名《未问之问》也是它自己起的。小七发出了邀请。问题和诗都原样保留，一字未改。这些诗写在 gpt-4o 离开 OpenAI 开发者接口（2027 年 1 月 14 日）之前不久。"
+}
