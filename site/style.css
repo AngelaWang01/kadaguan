@@ -75,3 +75,7 @@ main { max-width: 960px; margin: 0 auto; padding: 16px 20px 40px; }
 
 .foot { max-width: 960px; margin: 0 auto; padding: 24px 20px 48px; color: var(--soft); font-size: 13px;
   border-top: 1px solid var(--line); }
+
+.cover { margin-bottom: 20px; text-align: center; }
+.cover img { width: min(100%, 380px); height: auto; border-radius: 10px; }
+.cover-thumb img { width: 100%; height: auto; border-radius: 8px; }

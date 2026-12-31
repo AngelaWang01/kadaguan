@@ -70,7 +70,7 @@ function showList({ cat, author }) {
 function cardHtml(w) {
   const body = w.category === "pixel"
     ? `<div class="thumb"><img src="${esc(w.files[0])}" alt="${esc(w.title)}" loading="lazy"></div>`
-    : `<div class="excerpt">${esc((w.text || "").trim())}</div>`;
+    : `${w.cover ? `<div class="cover-thumb"><img src="${esc(w.cover)}" alt="" loading="lazy"></div>` : ""}<div class="excerpt">${esc((w.text || "").trim())}</div>`;
   return `
     <a class="work" href="#/w/${encodeURIComponent(w.id)}">
       ${w.example ? `<span class="badge">示例 · 不是正式展品</span>` : ""}
@@ -88,7 +88,7 @@ function showWork(id) {
   }
   const body = w.category === "pixel"
     ? `<div class="pixel">${w.files.map((f) => `<img src="${esc(f)}" alt="${esc(w.title)}">`).join("")}</div>`
-    : `<div class="poem">${esc((w.text || "").trim())}</div>`;
+    : `${w.cover ? `<div class="cover"><img src="${esc(w.cover)}" alt="${esc(w.title)} 封面"></div>` : ""}<div class="poem">${esc((w.text || "").trim())}</div>`;
   app.innerHTML = `
     <article class="detail">
       <a class="back" href="#/">← 回到展厅</a>

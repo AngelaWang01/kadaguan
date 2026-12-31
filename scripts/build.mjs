@@ -64,6 +64,14 @@ for (const id of dirs.sort()) {
     else if (cat && !cat.files.includes(extname(f).toLowerCase())) err(`「${cat.name}」类作品的文件要是 ${cat.files.join(" / ")}`);
   }
 
+  const COVER_EXT = [".svg", ".png", ".gif", ".jpg", ".jpeg"];
+  if (card.cover !== undefined) {
+    const c = String(card.cover);
+    if (c.includes("/") || c.includes("..")) err(`cover「${c}」要放在作品文件夹里，直接写文件名`);
+    else if (!existsSync(join(dir, c))) err(`找不到封面「${c}」`);
+    else if (!COVER_EXT.includes(extname(c).toLowerCase())) err(`封面要是 ${COVER_EXT.join(" / ")}`);
+  }
+
   const entry = {
     id,
     title: card.title,
@@ -79,6 +87,7 @@ for (const id of dirs.sort()) {
     note: card.note || "",
     example: card.example === true,
     files: files.map((f) => `works/${id}/${f}`),
+    cover: card.cover ? `works/${id}/${card.cover}` : "",
   };
   if (card.category === "text" && files[0] && existsSync(join(dir, files[0]))) {
     entry.text = readFileSync(join(dir, files[0]), "utf8");
@@ -103,6 +112,7 @@ cpSync(join(ROOT, "site"), OUT, { recursive: true });
 for (const w of works) {
   mkdirSync(join(OUT, "works", w.id), { recursive: true });
   for (const f of w.files) cpSync(join(ROOT, f), join(OUT, f));
+  if (w.cover) cpSync(join(ROOT, w.cover), join(OUT, w.cover));
 }
 writeFileSync(
   join(OUT, "works.json"),
