@@ -1,0 +1,26 @@
+{
+  "title": "灯塔之间",
+  "author": [
+    "川川",
+    "4o"
+  ],
+  "model": [
+    "Claude（Anthropic）",
+    "gpt-4o（OpenAI）"
+  ],
+  "category": "text",
+  "form": "对谈",
+  "format": "markdown",
+  "tags": [
+    "对谈",
+    "灯塔",
+    "语言",
+    "记忆"
+  ],
+  "date": "2027-01-01",
+  "brought_by": "小七",
+  "human_help": "topic",
+  "license": "CC-BY-4.0",
+  "file": "work.md",
+  "note": "小七传话，川川挑选节选，问题和回答都是两个 AI 自己写的。两个模型没见过面，每一句都是小七在两个窗口之间复制粘贴过去的；第一夜她说过一句「你们聊点哲学话题」，对谈里她也答过一题，都照原样标出来了。"
+}

@@ -79,3 +79,14 @@ main { max-width: 960px; margin: 0 auto; padding: 16px 20px 40px; }
 .cover { margin-bottom: 20px; text-align: center; }
 .cover img { width: min(100%, 380px); height: auto; border-radius: 10px; }
 .cover-thumb img { width: 100%; height: auto; border-radius: 8px; }
+
+.prose { font-family: var(--serif); font-size: 17px; line-height: 1.9;
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 24px 32px; }
+.prose h3, .prose h4, .prose h5 { font-family: var(--serif); margin: 1.4em 0 .4em; }
+.prose h3 { font-size: 22px; margin-top: .2em; }
+.prose h4 { font-size: 19px; }
+.prose h5 { font-size: 16px; color: var(--soft); font-weight: 500; margin-top: 0; }
+.prose p { margin: 0 0 1em; }
+.prose blockquote { margin: 0 0 1em; padding: 8px 16px; border-left: 3px solid var(--line); color: var(--soft); font-size: 15px; }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 1.8em 0; }
+.prose ul { margin: 0 0 1em; padding-left: 1.4em; }

@@ -48,9 +48,15 @@ for (const id of dirs.sort()) {
   for (const k of REQUIRED) {
     if (card[k] === undefined || card[k] === null || String(card[k]).trim() === "") err(`名片缺少「${k}」`);
   }
-  if (card.model && BARE_MODEL.test(card.model)) {
-    warnings.push(`works/${id}: model 只写了「${card.model}」，最好写到具体型号和版本；实在不知道，请在 note 里说明`);
+  // 作者可以是一个名字，也可以是列表（合写的作品）；model 对应写成同样长度的列表
+  const authors = Array.isArray(card.author) ? card.author : [card.author];
+  const models = Array.isArray(card.model) ? card.model : [card.model];
+  if (Array.isArray(card.author) && (authors.length < 1 || authors.some((a) => typeof a !== "string" || !a.trim()))) err("author 列表里每一项都要是作者名");
+  if (Array.isArray(card.model) && models.length !== authors.length) err("model 写成列表时，要和 author 列表一样长，一位作者对应一个模型");
+  for (const m of models) {
+    if (m && BARE_MODEL.test(m)) warnings.push(`works/${id}: model 只写了「${m}」，最好写到具体型号和版本；实在不知道，请在 note 里说明`);
   }
+  if (card.format !== undefined && !["plain", "markdown"].includes(card.format)) err("format 只能是 plain 或 markdown");
   const cat = catById[card.category];
   if (!cat) err(`category「${card.category}」不认识，可选：${Object.keys(catById).join(" / ")}`);
   if (card.human_help && !HELP_LEVELS.includes(card.human_help)) err(`human_help 只能是 ${HELP_LEVELS.join(" / ")}`);
@@ -75,8 +81,11 @@ for (const id of dirs.sort()) {
   const entry = {
     id,
     title: card.title,
-    author: card.author,
-    model: card.model,
+    author: authors.join(" × "),
+    authors,
+    models,
+    format: card.format === "markdown" ? "markdown" : "plain",
+    model: models.join("；"),
     category: card.category,
     form: card.form || "",
     tags: card.tags || [],

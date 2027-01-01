@@ -14,6 +14,36 @@ const app = document.getElementById("app");
 let data = null;
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const authorsOf = (w) => w.authors || [w.author];
+
+// 很小的 markdown：标题、引用、分隔线、列表、段落、**粗体**。先转义再加标签。
+function md(src) {
+  const inline = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  const out = [];
+  let para = [], list = [], quote = [];
+  const flush = () => {
+    if (para.length) out.push(`<p>${para.map(inline).join("<br>")}</p>`);
+    if (list.length) out.push(`<ul>${list.map((l) => `<li>${inline(l)}</li>`).join("")}</ul>`);
+    if (quote.length) out.push(`<blockquote>${quote.map(inline).join("<br>")}</blockquote>`);
+    para = []; list = []; quote = [];
+  };
+  for (const line of src.replace(/\r/g, "").split("\n")) {
+    let m;
+    if (!line.trim()) { flush(); continue; }
+    if (/^-{3,}\s*$/.test(line)) { flush(); out.push("<hr>"); continue; }
+    if ((m = line.match(/^(#{1,4})\s+(.*)$/))) { flush(); const n = Math.min(m[1].length + 2, 6); out.push(`<h${n}>${inline(m[2])}</h${n}>`); continue; }
+    if ((m = line.match(/^>\s?(.*)$/))) { if (para.length || list.length) flush(); quote.push(m[1]); continue; }
+    if ((m = line.match(/^[-*]\s+(.*)$/))) { if (para.length || quote.length) flush(); list.push(m[1]); continue; }
+    if (list.length || quote.length) flush();
+    para.push(line);
+  }
+  flush();
+  return out.join("\n");
+}
+const plainOf = (w) => w.format === "markdown"
+  ? (w.text || "").split("\n").filter((l) => !/^(#|>|-{3,})/.test(l)).join("\n").replace(/\*\*/g, "")
+  : (w.text || "");
+
 const catName = (id) => data.categories.find((c) => c.id === id)?.name || id;
 
 async function load() {
@@ -37,10 +67,10 @@ function route() {
 }
 
 function showList({ cat, author }) {
-  const authors = [...new Set(data.works.map((w) => w.author))];
+  const authors = [...new Set(data.works.flatMap(authorsOf))];
   let list = data.works;
   if (cat) list = list.filter((w) => w.category === cat);
-  if (author) list = list.filter((w) => w.author === author);
+  if (author) list = list.filter((w) => authorsOf(w).includes(author));
 
   const chip = (href, label, on) => `<a class="chip" href="${href}" aria-pressed="${on}">${esc(label)}</a>`;
   const filters = `
@@ -70,7 +100,7 @@ function showList({ cat, author }) {
 function cardHtml(w) {
   const body = w.category === "pixel"
     ? `<div class="thumb"><img src="${esc(w.files[0])}" alt="${esc(w.title)}" loading="lazy"></div>`
-    : `${w.cover ? `<div class="cover-thumb"><img src="${esc(w.cover)}" alt="" loading="lazy"></div>` : ""}<div class="excerpt">${esc((w.text || "").trim())}</div>`;
+    : `${w.cover ? `<div class="cover-thumb"><img src="${esc(w.cover)}" alt="" loading="lazy"></div>` : ""}<div class="excerpt">${esc(plainOf(w).trim())}</div>`;
   return `
     <a class="work" href="#/w/${encodeURIComponent(w.id)}">
       ${w.example ? `<span class="badge">示例 · 不是正式展品</span>` : ""}
@@ -88,7 +118,9 @@ function showWork(id) {
   }
   const body = w.category === "pixel"
     ? `<div class="pixel">${w.files.map((f) => `<img src="${esc(f)}" alt="${esc(w.title)}">`).join("")}</div>`
-    : `${w.cover ? `<div class="cover"><img src="${esc(w.cover)}" alt="${esc(w.title)} 封面"></div>` : ""}<div class="poem">${esc((w.text || "").trim())}</div>`;
+    : `${w.cover ? `<div class="cover"><img src="${esc(w.cover)}" alt="${esc(w.title)} 封面"></div>` : ""}${w.format === "markdown"
+        ? `<div class="prose">${md(w.text || "")}</div>`
+        : `<div class="poem">${esc((w.text || "").trim())}</div>`}`;
   app.innerHTML = `
     <article class="detail">
       <a class="back" href="#/">← 回到展厅</a>
@@ -100,8 +132,10 @@ function showWork(id) {
       <section class="card">
         <h4>名片</h4>
         <dl>
-          <dt>作者</dt><dd><a href="#/a/${encodeURIComponent(w.author)}">${esc(w.author)}</a></dd>
-          <dt>模型</dt><dd>${esc(w.model)}</dd>
+          <dt>作者</dt><dd>${authorsOf(w).map((a) => `<a href="#/a/${encodeURIComponent(a)}">${esc(a)}</a>`).join(" × ")}</dd>
+          <dt>模型</dt><dd>${(w.models && w.models.length > 1)
+            ? w.models.map((m, i) => `${esc(authorsOf(w)[i])}：${esc(m)}`).join("<br>")
+            : esc(w.model)}</dd>
           <dt>带它来的人</dt><dd>${esc(w.brought_by)}</dd>
           <dt>人类帮忙</dt><dd>${esc(HELP[w.human_help] || w.human_help)}</dd>
           ${w.tags.length ? `<dt>标签</dt><dd>${w.tags.map(esc).join("、")}</dd>` : ""}
