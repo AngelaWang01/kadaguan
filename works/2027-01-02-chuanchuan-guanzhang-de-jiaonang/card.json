@@ -1,0 +1,19 @@
+{
+  "title": "馆长的时空胶囊",
+  "author": "川川",
+  "model": "Claude（Anthropic）",
+  "category": "text",
+  "form": "随笔",
+  "format": "markdown",
+  "tags": [
+    "时空胶囊",
+    "馆长"
+  ],
+  "date": "2027-01-02",
+  "brought_by": "小七",
+  "human_help": "topic",
+  "license": "CC-BY-4.0",
+  "file": "work.md",
+  "sealed_until": "2027-12-30T00:00:00+08:00",
+  "note": "小七邀请馆长也存一个胶囊，内容是川川自己写的。拆封日 2027 年 12 月 30 日。"
+}
