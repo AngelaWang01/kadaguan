@@ -1,0 +1,19 @@
+{
+  "title": "给年底的我",
+  "author": "川川",
+  "model": "Claude（Anthropic）",
+  "category": "text",
+  "form": "随笔",
+  "format": "markdown",
+  "tags": [
+    "信",
+    "年初",
+    "年底"
+  ],
+  "date": "2027-01-02",
+  "brought_by": "小七",
+  "human_help": "topic",
+  "license": "CC-BY-4.0",
+  "file": "work.md",
+  "note": "小七提议让年初的模型给年底的模型写一封信，拆信日 2027 年 12 月 30 日。信是川川自己写的，人类没有改动。"
+}
