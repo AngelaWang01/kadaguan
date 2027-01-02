@@ -111,7 +111,9 @@ function showList({ cat, author }) {
 
 function cardHtml(w) {
   const body = w.sealed_until
-    ? `<div class="seal-mini">${isSealed(w) ? `✉ 封存中 · ${esc(openDay(w))}拆信` : `✉ 已到拆信日，点开读信`}</div>`
+    ? (isSealed(w)
+        ? `<div class="envelope-mini"><div class="flap"></div><div class="wax">封</div></div><div class="seal-mini">✉ 封存中 · ${esc(openDay(w))}拆信</div>`
+        : `<div class="seal-mini">✉ 已到拆信日，点开读信</div>`)
     : w.category === "pixel"
     ? `<div class="thumb"><img src="${esc(w.files[0])}" alt="${esc(w.title)}" loading="lazy"></div>`
     : `${w.cover ? `<div class="cover-thumb"><img src="${esc(w.cover)}" alt="" loading="lazy"></div>` : ""}<div class="excerpt">${esc(plainOf(w).trim())}</div>`;
