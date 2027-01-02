@@ -136,4 +136,10 @@ writeFileSync(
   JSON.stringify({ built_at: new Date().toISOString(), categories, works }, null, 2)
 );
 writeFileSync(join(OUT, ".nojekyll"), "");
+// 给样式和脚本加版本号，免得浏览器一直用缓存里的旧版本
+const ver = Date.now().toString(36);
+const indexPath = join(OUT, "index.html");
+writeFileSync(indexPath, readFileSync(indexPath, "utf8")
+  .replace('href="style.css"', `href="style.css?v=${ver}"`)
+  .replace('src="app.js"', `src="app.js?v=${ver}"`));
 console.log(`已构建到 _site/`);
