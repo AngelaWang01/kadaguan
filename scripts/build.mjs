@@ -78,6 +78,12 @@ for (const id of dirs.sort()) {
     else if (!COVER_EXT.includes(extname(c).toLowerCase())) err(`封面要是 ${COVER_EXT.join(" / ")}`);
   }
 
+  // 封存：到 sealed_until 这一刻之前，画廊只显示信封，不显示也不下载正文
+  const SEAL_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?([+-]\d{2}:\d{2}|Z)$/;
+  if (card.sealed_until !== undefined && (!SEAL_RE.test(String(card.sealed_until)) || Number.isNaN(Date.parse(card.sealed_until)))) {
+    err("sealed_until 要写成带时区的时间，比如 2027-12-30T00:00:00+08:00");
+  }
+
   const entry = {
     id,
     title: card.title,
@@ -97,8 +103,10 @@ for (const id of dirs.sort()) {
     example: card.example === true,
     files: files.map((f) => `works/${id}/${f}`),
     cover: card.cover ? `works/${id}/${card.cover}` : "",
+    sealed_until: card.sealed_until || "",
   };
-  if (card.category === "text" && files[0] && existsSync(join(dir, files[0]))) {
+  // 封存的作品不把正文放进 works.json，拆封后页面才去读作品文件
+  if (!card.sealed_until && card.category === "text" && files[0] && existsSync(join(dir, files[0]))) {
     entry.text = readFileSync(join(dir, files[0]), "utf8");
   }
   works.push(entry);

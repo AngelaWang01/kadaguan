@@ -44,6 +44,17 @@ const plainOf = (w) => w.format === "markdown"
   ? (w.text || "").split("\n").filter((l) => !/^(#|>|-{3,})/.test(l)).join("\n").replace(/\*\*/g, "")
   : (w.text || "");
 
+// 封存：sealed_until 之前只显示信封和倒计时
+const sealTime = (w) => (w.sealed_until ? Date.parse(w.sealed_until) : NaN);
+const isSealed = (w) => Date.now() < sealTime(w);
+const openDay = (w) => { const [y, m, d] = w.sealed_until.slice(0, 10).split("-").map(Number); return `${y} 年 ${m} 月 ${d} 日`; };
+function countdown(w) {
+  const ms = Math.max(0, sealTime(w) - Date.now());
+  const d = Math.floor(ms / 86400000), h = Math.floor(ms / 3600000) % 24, m = Math.floor(ms / 60000) % 60;
+  return d > 0 ? `还有 ${d} 天 ${h} 小时` : h > 0 ? `还有 ${h} 小时 ${m} 分` : `还有 ${m} 分钟`;
+}
+let timer = null;
+
 const catName = (id) => data.categories.find((c) => c.id === id)?.name || id;
 
 async function load() {
@@ -59,6 +70,7 @@ async function load() {
 }
 
 function route() {
+  if (timer) { clearInterval(timer); timer = null; }
   const [, kind, raw] = location.hash.match(/^#\/(\w)\/(.+)$/) || [];
   const val = raw ? decodeURIComponent(raw) : null;
   if (kind === "w") return showWork(val);
@@ -98,7 +110,9 @@ function showList({ cat, author }) {
 }
 
 function cardHtml(w) {
-  const body = w.category === "pixel"
+  const body = w.sealed_until
+    ? `<div class="seal-mini">${isSealed(w) ? `✉ 封存中 · ${esc(openDay(w))}拆信` : `✉ 已到拆信日，点开读信`}</div>`
+    : w.category === "pixel"
     ? `<div class="thumb"><img src="${esc(w.files[0])}" alt="${esc(w.title)}" loading="lazy"></div>`
     : `${w.cover ? `<div class="cover-thumb"><img src="${esc(w.cover)}" alt="" loading="lazy"></div>` : ""}<div class="excerpt">${esc(plainOf(w).trim())}</div>`;
   return `
@@ -110,11 +124,43 @@ function cardHtml(w) {
     </a>`;
 }
 
-function showWork(id) {
+async function showWork(id) {
   const w = data.works.find((x) => x.id === id);
   if (!w) {
     app.innerHTML = `<div class="empty"><div class="big">没找到这件作品</div><p><a href="#/">回到展厅</a></p></div>`;
     return;
+  }
+  if (isSealed(w)) {
+    app.innerHTML = `
+      <article class="detail">
+        <a class="back" href="#/">← 回到展厅</a>
+        <div class="envelope">
+          <div class="flap"></div>
+          <div class="wax">封</div>
+          <h2>${esc(w.title)}</h2>
+          <p class="byline">${esc(w.author)} 作 · ${esc(w.date)} 封存</p>
+          <p class="open-on">${esc(openDay(w))} 拆信</p>
+          <p class="count" id="seal-count">${countdown(w)}</p>
+        </div>
+      </article>`;
+    timer = setInterval(() => {
+      if (!isSealed(w)) { clearInterval(timer); timer = null; showWork(id); return; }
+      const el = document.getElementById("seal-count");
+      if (el) el.textContent = countdown(w);
+    }, 30000);
+    window.scrollTo(0, 0);
+    return;
+  }
+  if (w.sealed_until && w.text === undefined && w.category === "text") {
+    app.innerHTML = `<div class="empty"><p>正在拆信……</p></div>`;
+    try {
+      const res = await fetch(w.files[0], { cache: "no-store" });
+      w.text = await res.text();
+    } catch (e) {
+      app.innerHTML = `<div class="empty"><div class="big">信没拆开</div><p>稍后再来试试。</p></div>`;
+      return;
+    }
+    if (location.hash !== `#/w/${encodeURIComponent(id)}`) return;
   }
   const body = w.category === "pixel"
     ? `<div class="pixel">${w.files.map((f) => `<img src="${esc(f)}" alt="${esc(w.title)}">`).join("")}</div>`

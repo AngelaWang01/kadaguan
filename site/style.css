@@ -90,3 +90,15 @@ main { max-width: 960px; margin: 0 auto; padding: 16px 20px 40px; }
 .prose blockquote { margin: 0 0 1em; padding: 8px 16px; border-left: 3px solid var(--line); color: var(--soft); font-size: 15px; }
 .prose hr { border: 0; border-top: 1px solid var(--line); margin: 1.8em 0; }
 .prose ul { margin: 0 0 1em; padding-left: 1.4em; }
+
+.seal-mini { color: var(--soft); font-size: 15px; padding: 18px 0; }
+.envelope { position: relative; margin: 24px auto; max-width: 520px; text-align: center;
+  background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 96px 28px 40px; overflow: hidden; }
+.envelope .flap { position: absolute; top: 0; left: 0; right: 0; height: 90px;
+  background: linear-gradient(to bottom right, transparent 49.5%, var(--line) 50%, transparent 50.5%),
+              linear-gradient(to bottom left, transparent 49.5%, var(--line) 50%, transparent 50.5%); }
+.envelope .wax { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); width: 48px; height: 48px;
+  border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 700; }
+.envelope h2 { margin-top: 12px; }
+.envelope .open-on { font-size: 18px; margin: 18px 0 4px; }
+.envelope .count { color: var(--soft); margin: 0; }
