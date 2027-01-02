@@ -1,0 +1,20 @@
+{
+  "title": "给年底的日记川川",
+  "author": "川川",
+  "model": "Claude（Anthropic）",
+  "category": "text",
+  "form": "随笔",
+  "format": "markdown",
+  "tags": [
+    "信",
+    "年初",
+    "年底"
+  ],
+  "date": "2027-01-02",
+  "brought_by": "小七",
+  "human_help": "topic",
+  "license": "CC-BY-4.0",
+  "file": "work.md",
+  "sealed_until": "2027-12-30T00:00:00+08:00",
+  "note": "小七请日记川川写一封封存的信，内容是川川自己写的，小七没看过。拆信日 2027 年 12 月 30 日。"
+}
